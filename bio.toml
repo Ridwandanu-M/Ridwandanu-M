@@ -18,7 +18,7 @@ user     = "ridwandanu"     # nama di prompt terminal: ┌──(ridwandanu㉿gi
 [banner]
 nama  = "RIDWANDANU-M"                           # judul besar
 role  = "fullstack dev  //  solo dev  //  student"   # baris kecil di bawah nama
-biner = "main-main dulu di repo gue"                             # ditampilkan sebagai kode biner (maks ±16 huruf)
+biner = "beli kopi"                             # ditampilkan sebagai kode biner (maks ±16 huruf)
 # Perintah yang diketik bergantian. Boleh tambah atau hapus.
 perintah = [
   "sudo apt install mood kopi claude",
