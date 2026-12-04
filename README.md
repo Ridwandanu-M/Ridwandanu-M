@@ -15,10 +15,6 @@
 </p>
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=Ridwandanu-M&show_icons=true&bg_color=0d1117&title_color=39ff14&icon_color=39ff14&text_color=c9d1d9&border_color=30363d" alt="GitHub stats" />
-</p>
-
-<p align="center">
   <code>01101011 01101111 01110000 01101001 00100000 01100100 01110101 01101100 01110101</code><br />
   <sub>// decode me</sub>
 </p>

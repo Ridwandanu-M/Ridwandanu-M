@@ -1,10 +1,12 @@
-# Setiap kali bio.toml diubah (termasuk lewat editor di website GitHub),
-# workflow ini membuat ulang README.md + assets/*.svg lalu meng-commit hasilnya.
+# Setiap kali bio.toml diubah (termasuk lewat editor di website GitHub), dan sekali sehari
+# untuk statistik, workflow ini membuat ulang README.md + assets/*.svg lalu meng-commit hasilnya.
 name: Bangun ulang bio
 
 on:
   push:
-    paths: ["bio.toml", "assets/generate.py"]
+    paths: ["bio.toml", "assets/generate.py", ".github/workflows/bio.yml"]
+  schedule:
+    - cron: "17 0 * * *"   # setiap hari sekitar 07:17 WIB
   workflow_dispatch:
 
 permissions:
@@ -16,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 assets/generate.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Commit hasil
         run: |
           git config user.name "github-actions[bot]"

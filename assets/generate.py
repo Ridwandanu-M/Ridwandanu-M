@@ -2,14 +2,18 @@
 """Builds README.md and the animated SVGs in assets/ from ../bio.toml.
 
 Run:  python3 assets/generate.py      (Python 3.11+, no packages needed)
+assets/stats.svg is only rebuilt when GITHUB_TOKEN is set (the GitHub Action sets it);
+otherwise the existing file is kept.
 """
+import json
+import os
 import random
 import re
 import sys
 import tomllib
+import urllib.request
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = ASSETS.parent
@@ -22,6 +26,8 @@ BLOCKS = ["#484f58", "#ff7b72", "#3fb950", "#d29922", "#58a6ff", "#bc8cff", "#39
 FONT = "'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'Liberation Mono',Menlo,monospace"
 PIDS = [1337, 2024, 4096, 8080, 3000, 5432, 6379, 9000]          # decorative `ps` columns
 CPUS = ["87.5", "64.0", "42.0", "33.3", "21.7", "12.5", "8.0", "4.2"]
+LEVELS = {"NONE": BAR, "FIRST_QUARTILE": "#0e4429", "SECOND_QUARTILE": "#006d32", "THIRD_QUARTILE": "#26a641", "FOURTH_QUARTILE": GREEN}
+MONTHS = "Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split()
 
 # ── layout ─────────────────────────────────────────────────────────────────
 W = 860                      # banner and terminal share a width so they scale alike
@@ -118,11 +124,88 @@ def session(c):
     return steps + [("end", user)]
 
 
-def terminal(c):
+STATS_QUERY = """query($login: String!) {
+  user(login: $login) {
+    followers { totalCount }
+    pullRequests { totalCount }
+    repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, first: 100) {
+      totalCount
+      nodes { stargazerCount languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
+    }
+    contributionsCollection {
+      totalCommitContributions
+      contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } }
+    }
+  }
+}"""
+
+
+def fetch_stats(login, token):
+    req = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=json.dumps({"query": STATS_QUERY, "variables": {"login": login}}).encode(),
+        headers={"Authorization": f"bearer {token}", "User-Agent": "bio-generator"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        body = json.load(r)
+    if body.get("errors") or not (body.get("data") or {}).get("user"):
+        raise RuntimeError((body.get("errors") or [{"message": f"user {login!r} tidak ditemukan"}])[0]["message"])
+    return body["data"]["user"]
+
+
+def streaks(counts):
+    """(current, longest) runs of days with contributions; an empty today doesn't break the current run."""
+    longest = run = 0
+    for n in counts:
+        run = run + 1 if n else 0
+        longest = max(longest, run)
+    current = 0
+    for i, n in enumerate(reversed(counts)):
+        if n:
+            current += 1
+        elif i:
+            break
+    return current, longest
+
+
+def stats_steps(c, s):
+    user = c["profil"]["user"]
+    repos = s["repositories"]
+    cal = s["contributionsCollection"]["contributionCalendar"]
+    cur, best = streaks([d["contributionCount"] for w in cal["weeks"] for d in w["contributionDays"]])
+    rows = [("Stars", sum(r["stargazerCount"] for r in repos["nodes"])), ("Repo publik", repos["totalCount"]),
+            ("Followers", s["followers"]["totalCount"]), ("Pull request", s["pullRequests"]["totalCount"]),
+            ("Commit (1 thn)", s["contributionsCollection"]["totalCommitContributions"]),
+            ("Kontribusi (1 thn)", cal["totalContributions"]),
+            ("Streak sekarang", f"{cur} hari"), ("Streak terpanjang", f"{best} hari")]
+    steps = [("cmd", user, f"gh stats --user {c['profil']['username'].lower()}")]
+    for (k1, v1), (k2, v2) in zip(rows[::2], rows[1::2]):
+        steps.append(("out", [(f"{k1:<20}", GREEN, "b"), (f"{v1!s:<12}", WHITE), (f"{k2:<20}", GREEN, "b"), (str(v2), WHITE)]))
+
+    langs = {}  # shortcut: only the first 100 public repos count; paginate if you ever pass 100
+    for r in repos["nodes"]:
+        for e in r["languages"]["edges"]:
+            langs.setdefault(e["node"]["name"], [0, e["node"]["color"] or GREY])[0] += e["size"]
+    top = sorted(langs.items(), key=lambda kv: -kv[1][0])[:5]
+    if top:
+        total, nw = sum(v[0] for v in langs.values()), max(len(name) for name, _ in top) + 2
+        steps.append(("cmd", user, "top --languages"))
+        for name, (size, color) in top:
+            pct = size / total * 100
+            filled = round(pct / 100 * 30)
+            steps.append(("out", [(f"{name:<{nw}}", WHITE), ("█" * filled, color), ("░" * (30 - filled), BORDER), (f"  {pct:5.1f}%", GREY)]))
+
+    steps.append(("cmd", user, 'git log --graph --since="1 year ago"'))
+    steps.append(("heatmap", [w["contributionDays"] for w in cal["weeks"] if w["contributionDays"]]))
+    steps.append(("out", [(f"{cal['totalContributions']} kontribusi", GREEN, "b"), (" dalam setahun terakhir", GREY)]))
+    return steps + [("end", user)]
+
+
+def terminal(c, steps, title, path="~"):
     user, host = c["profil"]["user"], c["profil"]["username"].lower()
     art = c["terminal"]["ascii"].splitlines()
     els, y, t = [], 36 + 28, 0.4
-    for i, (kind, *args) in enumerate(session(c)):
+    for i, (kind, *args) in enumerate(steps):
         if kind in ("cmd", "end"):
             if i:
                 y, t = y + LH, t + GAP
@@ -177,6 +260,19 @@ def terminal(c):
                 if inner:
                     els.append(show(t, inner))
                 y, t = y + LH, t + LINE
+        elif kind == "heatmap":
+            weeks, cell = args[0], 14
+            months = [int(w[0]["date"][5:7]) for w in weeks]
+            starts = [wi for wi, m in enumerate(months) if wi == 0 or m != months[wi - 1]]
+            for k, wi in enumerate(starts):  # month label where a new month starts, unless the next one is too close
+                if (k + 1 == len(starts) or starts[k + 1] - wi >= 3) and wi < len(weeks) - 2:
+                    els.append(show(t, f'<text class="tt" x="{PAD + wi * cell}" y="{y}" fill="{GREY}">{MONTHS[months[wi] - 1]}</text>'))
+            y += LH
+            for wi, week in enumerate(weeks):  # columns appear left to right
+                cells = "".join(f'<rect x="{PAD + wi * cell}" y="{y - 12 + int(d["weekday"]) * cell}" width="11" height="11" '
+                                f'rx="2" fill="{LEVELS.get(d["contributionLevel"], BAR)}"/>' for d in week)
+                els.append(show(t + wi * 0.02, cells))
+            y, t = y + 5 * LH, t + len(weeks) * 0.02
     H = y - LH + 24
     css = (f"text{{font-family:{FONT};font-size:{FS}px;white-space:pre}}.tt{{font-size:13px}}"
            ".ln{animation:show .06s linear both}.cv{opacity:0}.bar{transform-box:fill-box;transform-origin:left}"
@@ -190,8 +286,8 @@ def terminal(c):
               f'<path d="M0 10a10 10 0 0 1 10-10h{W - 20}a10 10 0 0 1 10 10v26H0z" fill="{BAR}"/>'
               f'<path d="M0 36.5h{W}" stroke="{BORDER}"/>'
               + "".join(f'<circle cx="{20 + 20 * k}" cy="18" r="6" fill="{c}"/>' for k, c in enumerate(["#ff5f56", "#ffbd2e", "#27c93f"]))
-              + f'<text class="tt" x="{W / 2:g}" y="22" text-anchor="middle" fill="{GREY}">{escape(user)}@github: ~</text>')
-    return svg(W, H, f"Terminal {c['banner']['nama']}", css, chrome
+              + f'<text class="tt" x="{W / 2:g}" y="22" text-anchor="middle" fill="{GREY}">{escape(user)}@github: {path}</text>')
+    return svg(W, H, title, css, chrome
                + f'<clipPath id="win"><rect x="1" y="37" width="{W - 2}" height="{H - 38}"/></clipPath>'
                + f'<g clip-path="url(#win)">{"".join(els)}</g>'
                + f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="10" fill="none" stroke="{BORDER}"/>')
@@ -298,7 +394,7 @@ def link(value):
     return f"mailto:{value}" if "@" in value else f"https://{value}"
 
 
-def readme(c, contacts):
+def readme(c, contacts, has_stats):
     b, t, extra = c["banner"], c["terminal"], c["lainnya"]
     attr = lambda s: escape(s, quote=True)
     summary = "Terminal animasi. " + ", ".join(f"{k}: {v.lstrip('● ')}" for k, v in c["neofetch"].items()) + "."
@@ -313,11 +409,10 @@ def readme(c, contacts):
         out.append('<p align="center">')
         out += [f'  <a href="{attr(link(v))}"><img src="assets/btn-{attr(k)}.svg" alt="{attr(k)}: {attr(v)}" /></a>' for k, v in contacts.items()]
         out += ["</p>", ""]
-    if extra["statistik"]:
-        user = quote(c["profil"]["username"])
+    if has_stats:
         out += ['<p align="center">',
-                f'  <img src="https://github-readme-stats.vercel.app/api?username={user}&show_icons=true&bg_color=0d1117'
-                '&title_color=39ff14&icon_color=39ff14&text_color=c9d1d9&border_color=30363d" alt="GitHub stats" />',
+                '  <img src="assets/stats.svg" width="100%" alt="Statistik GitHub: stars, repo, kontribusi, streak, '
+                'bahasa yang paling sering dipakai, dan kalender kontribusi setahun terakhir" />',
                 "</p>", ""]
     if extra["pesan_rahasia"]:
         bits = " ".join(f"{x:08b}" for x in extra["pesan_rahasia"].encode())
@@ -329,23 +424,38 @@ def build(c):
     contacts = {k: v for k, v in c["kontak"].items() if v}
     for k in contacts:
         check(re.fullmatch(r"[A-Za-z0-9_-]+", k), f"nama tombol kontak hanya boleh huruf, angka, - atau _: {k!r}")
-    files = {ASSETS / "banner.svg": banner(c), ASSETS / "terminal.svg": terminal(c), ROOT / "README.md": readme(c, contacts)}
+    files = {ASSETS / "banner.svg": banner(c),
+             ASSETS / "terminal.svg": terminal(c, session(c), f"Terminal {c['banner']['nama']}")}
     files.update({ASSETS / f"btn-{k}.svg": button(k) for k in contacts})
-    return files
+    stats = ASSETS / "stats.svg"
+    if c["lainnya"]["statistik"]:
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+        if not token:
+            print("ℹ statistik tidak diperbarui: GITHUB_TOKEN tidak ada (GitHub Action yang akan membuatnya)")
+        else:
+            try:
+                data = fetch_stats(c["profil"]["username"], token)
+                files[stats] = terminal(c, stats_steps(c, data), f"Statistik GitHub {c['profil']['username']}", "~/stats")
+            except (OSError, ValueError, KeyError, TypeError, RuntimeError) as e:  # API down or odd reply: keep the previous stats.svg
+                print(f"⚠ statistik gagal diambil, versi lama dipakai: {e}", file=sys.stderr)
+    files[ROOT / "README.md"] = readme(c, contacts, c["lainnya"]["statistik"] and (stats in files or stats.exists()))
+    stale = [p for p in ASSETS.glob("btn-*.svg") if p not in files]  # contacts removed from bio.toml
+    if not c["lainnya"]["statistik"]:
+        stale.append(stats)
+    return files, stale
 
 
 def main():
     try:
-        files = build(tomllib.loads((ROOT / "bio.toml").read_text(encoding="utf-8")))
+        files, stale = build(tomllib.loads((ROOT / "bio.toml").read_text(encoding="utf-8")))
     except tomllib.TOMLDecodeError as e:
         sys.exit(f"❌ bio.toml tidak valid: {e}")
     except KeyError as e:
         sys.exit(f"❌ bio.toml: isian {e} tidak ditemukan")
     except ValueError as e:
         sys.exit(f"❌ {e}")
-    for old in ASSETS.glob("btn-*.svg"):  # buttons whose contact was removed from bio.toml
-        if old not in files:
-            old.unlink()
+    for old in stale:
+        old.unlink(missing_ok=True)
     for path, content in files.items():
         path.write_text(content, encoding="utf-8")
         print(f"✔ {path.relative_to(ROOT)}")
