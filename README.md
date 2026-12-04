@@ -15,6 +15,10 @@
 </p>
 
 <p align="center">
+  <img src="assets/stats.svg" width="100%" alt="Statistik GitHub: stars, repo, kontribusi, streak, bahasa yang paling sering dipakai, dan kalender kontribusi setahun terakhir" />
+</p>
+
+<p align="center">
   <code>01101011 01101111 01110000 01101001 00100000 01100100 01110101 01101100 01110101</code><br />
   <sub>// decode me</sub>
 </p>
