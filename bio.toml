@@ -16,7 +16,7 @@ username = "Ridwandanu-M"   # username GitHub (dipakai di perintah ssh & kartu s
 user     = "ridwandanu"     # nama di prompt terminal: ┌──(ridwandanu㉿github)
 
 [banner]
-nama  = "RIDWANDANU-M"                           # judul besar
+nama  = "RIDWANDANU-M"                           # judul besar (huruf, angka, spasi, - . _ ! ?)
 role  = "fullstack dev  //  solo dev  //  student"   # baris kecil di bawah nama
 biner = "beli kopi"                             # ditampilkan sebagai kode biner (maks ±16 huruf)
 # Perintah yang diketik bergantian. Boleh tambah atau hapus.

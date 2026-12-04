@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/terminal.svg" width="100%" alt="Terminal animasi. OS: Windows 11 / Omarchy (Indonesia Edition), Host: Tangerang Selatan, Indonesia, Kernel: Kopi 2x sehari, Uptime: 2 tahun ngoding, Terminal: kitty, Role: Fullstack Dev / Student, Languages: TypeScript, JavaScript, Go, Tools: VS Code, Docker, Git, Linux, Memory: 90% dipakai buat benerin bug, Status: online. Sedang dikerjakan: expense-tracker --nestjs --react --postgres, progres-belajar --nestjs --gin. Skills: frontend, backend, database, prompting." />
+  <img src="assets/terminal.svg" width="100%" alt="Neovim dengan terminal animasi. OS: Windows 11 / Omarchy (Indonesia Edition), Host: Tangerang Selatan, Indonesia, Kernel: Kopi 2x sehari, Uptime: 2 tahun ngoding, Terminal: kitty, Role: Fullstack Dev / Student, Languages: TypeScript, JavaScript, Go, Tools: VS Code, Docker, Git, Linux, Memory: 90% dipakai buat benerin bug, Status: online. Sedang dikerjakan: expense-tracker --nestjs --react --postgres, progres-belajar --nestjs --gin. Skills: frontend, backend, database, prompting." />
 </p>
 
 <p align="center">
