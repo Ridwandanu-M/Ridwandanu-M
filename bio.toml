@@ -1,0 +1,75 @@
+# ════════════════════════════════════════════════════════════════════
+#  ISI BIO GITHUB KAMU: cukup ubah file ini.
+#
+#  Cara 1 (paling gampang): buka file ini di GitHub, klik ikon pensil,
+#    ubah isinya, lalu "Commit changes". Sekitar 1 menit kemudian
+#    GitHub Action membuat ulang README.md dan gambar di assets/.
+#  Cara 2 (di laptop): ubah file ini, jalankan `python3 assets/generate.py`,
+#    lalu commit & push.
+#
+#  Tips: teks yang berisi tanda kutip ganda bungkus dengan kutip tunggal,
+#  contoh: '"It works on my machine."'
+# ════════════════════════════════════════════════════════════════════
+
+[profil]
+username = "Ridwandanu-M"   # username GitHub (dipakai di perintah ssh & kartu statistik)
+user     = "ridwandanu"     # nama di prompt terminal: ┌──(ridwandanu㉿github)
+
+[banner]
+nama  = "RIDWANDANU-M"                           # judul besar
+role  = "fullstack dev  //  student  //  solo"   # baris kecil di bawah nama
+biner = "ridwandanu"                             # ditampilkan sebagai kode biner (maks ±16 huruf)
+# Perintah yang diketik bergantian. Boleh tambah atau hapus.
+perintah = [
+  "sudo apt install kopi",
+  'git commit -m "fix bug yang kemarin"',
+  'echo "Halo, selamat datang!"',
+]
+
+# Tombol di bawah terminal, formatnya: nama_tombol = "link".
+# Alamat email otomatis jadi link mailto:. Hapus baris untuk menyembunyikan
+# tombolnya, atau tambah baris baru, misalnya: instagram = "https://instagram.com/kamu"
+[kontak]
+email    = "danumaulana.business@gmail.com"
+linkedin = "https://www.linkedin.com/in/ridwandanu-maulana"
+website  = "https://ridwandanu.my.id"
+
+# Isi neofetch, urut dari atas ke bawah. Nama di kiri juga boleh diganti.
+# Awali nilainya dengan "● " untuk titik hijau yang berkedip.
+[neofetch]
+OS        = "Windows 11 / Omarchy (Indonesia Edition)"
+Host      = "Tangerang Selatan, Indonesia"
+Kernel    = "Kopi 2x sehari"
+Uptime    = "2 tahun ngoding"
+Terminal  = "kitty"
+Role      = "Fullstack Dev / Student / Solo"
+Languages = "TypeScript, JavaScript, Go"
+Tools     = "VS Code, Docker, Git, Linux"
+Memory    = "90% dipakai buat nginget bug"
+Status    = "● online"
+
+[terminal]
+sambutan = "Welcome back, stranger. ☕"   # muncul setelah "Access granted."
+# Proyek yang sedang dikerjakan (tampil di `ps aux | grep ngoding`).
+# Kata pertama dicetak tebal. Isi [] untuk menyembunyikan bagian ini.
+proyek = [
+  "expense-tracker --stack=nest.js",
+  "belajar --nest.js --gin",
+  "rapihin-backend --nest.js --level=rapih-banget",
+]
+skills  = ["frontend", "backend", "claude-code", "database", "prompting"]   # isi [] untuk menyembunyikan
+fortune = '"It works on my machine." — setiap developer, setidaknya sekali'  # isi "" untuk menyembunyikan
+# Gambar ASCII di samping neofetch.
+ascii = '''
+    .--.
+   |o_o |
+   |:_/ |
+  //   \ \
+ (|     | )
+/'\_   _/`\
+\___)=(___/
+'''
+
+[lainnya]
+statistik     = true          # kartu statistik GitHub: true = tampil, false = sembunyi
+pesan_rahasia = "kopi dulu"   # pesan biner di paling bawah ("" untuk menyembunyikan)

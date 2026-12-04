@@ -1,0 +1,24 @@
+# Setiap kali bio.toml diubah (termasuk lewat editor di website GitHub),
+# workflow ini membuat ulang README.md + assets/*.svg lalu meng-commit hasilnya.
+name: Bangun ulang bio
+
+on:
+  push:
+    paths: ["bio.toml", "assets/generate.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 assets/generate.py
+      - name: Commit hasil
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A README.md assets
+          git diff --cached --quiet || (git commit -m "Bangun ulang bio dari bio.toml" && git push)
