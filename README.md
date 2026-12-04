@@ -1,11 +1,11 @@
 <!-- File ini dibuat otomatis dari bio.toml oleh assets/generate.py. Jangan edit di sini: ubah bio.toml. -->
 
 <p align="center">
-  <img src="assets/banner.svg" width="100%" alt="RIDWANDANU-M — fullstack dev  //  student  //  solo" />
+  <img src="assets/banner.svg" width="100%" alt="RIDWANDANU-M — fullstack dev  //  solo dev  //  student" />
 </p>
 
 <p align="center">
-  <img src="assets/terminal.svg" width="100%" alt="Terminal animasi. OS: Windows 11 / Omarchy (Indonesia Edition), Host: Tangerang Selatan, Indonesia, Kernel: Kopi 2x sehari, Uptime: 2 tahun ngoding, Terminal: kitty, Role: Fullstack Dev / Student / Solo, Languages: TypeScript, JavaScript, Go, Tools: VS Code, Docker, Git, Linux, Memory: 90% dipakai buat nginget bug, Status: online. Sedang dikerjakan: expense-tracker --stack=nest.js, belajar --nest.js --gin, rapihin-backend --nest.js --level=rapih-banget. Skills: frontend, backend, claude-code, database, prompting." />
+  <img src="assets/terminal.svg" width="100%" alt="Terminal animasi. OS: Windows 11 / Omarchy (Indonesia Edition), Host: Tangerang Selatan, Indonesia, Kernel: Kopi 2x sehari, Uptime: 2 tahun ngoding, Terminal: kitty, Role: Fullstack Dev / Student, Languages: TypeScript, JavaScript, Go, Tools: VS Code, Docker, Git, Linux, Memory: 90% dipakai buat benerin bug, Status: online. Sedang dikerjakan: expense-tracker --nestjs --react --postgres, progres-belajar --nestjs --gin. Skills: frontend, backend, database, prompting." />
 </p>
 
 <p align="center">
@@ -19,6 +19,6 @@
 </p>
 
 <p align="center">
-  <code>01101011 01101111 01110000 01101001 00100000 01100100 01110101 01101100 01110101</code><br />
+  <code>01010011 01000001 01011001 01000001 00100000 01000001 01001011 01000001 01001110 00100000 01001100 01000001 01010111 01000001 01001110 00100001 00100001 00100001</code><br />
   <sub>// decode me</sub>
 </p>
