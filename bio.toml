@@ -17,13 +17,13 @@ user     = "ridwandanu"     # nama di prompt terminal: ┌──(ridwandanu㉿gi
 
 [banner]
 nama  = "RIDWANDANU-M"                           # judul besar
-role  = "fullstack dev  //  student  //  solo"   # baris kecil di bawah nama
-biner = "ridwandanu"                             # ditampilkan sebagai kode biner (maks ±16 huruf)
+role  = "fullstack dev  //  solo dev  //  student"   # baris kecil di bawah nama
+biner = "main-main dulu di repo gue"                             # ditampilkan sebagai kode biner (maks ±16 huruf)
 # Perintah yang diketik bergantian. Boleh tambah atau hapus.
 perintah = [
-  "sudo apt install kopi",
-  'git commit -m "fix bug yang kemarin"',
-  'echo "Halo, selamat datang!"',
+  "sudo apt install mood kopi claude",
+  'git commit -m "fix bug kesekian kali"',
+  'echo "Selamat datang kembali, orang asing."',
 ]
 
 # Tombol di bawah terminal, formatnya: nama_tombol = "link".
@@ -42,23 +42,22 @@ Host      = "Tangerang Selatan, Indonesia"
 Kernel    = "Kopi 2x sehari"
 Uptime    = "2 tahun ngoding"
 Terminal  = "kitty"
-Role      = "Fullstack Dev / Student / Solo"
+Role      = "Fullstack Dev / Student"
 Languages = "TypeScript, JavaScript, Go"
 Tools     = "VS Code, Docker, Git, Linux"
-Memory    = "90% dipakai buat nginget bug"
+Memory    = "90% dipakai buat benerin bug"
 Status    = "● online"
 
 [terminal]
-sambutan = "Welcome back, stranger. ☕"   # muncul setelah "Access granted."
+sambutan = "Halo orang asing!"   # muncul setelah "Access granted."
 # Proyek yang sedang dikerjakan (tampil di `ps aux | grep ngoding`).
 # Kata pertama dicetak tebal. Isi [] untuk menyembunyikan bagian ini.
 proyek = [
-  "expense-tracker --stack=nest.js",
-  "belajar --nest.js --gin",
-  "rapihin-backend --nest.js --level=rapih-banget",
+  "expense-tracker --nestjs --react --postgres",
+  "progres-belajar --nestjs --gin",
 ]
-skills  = ["frontend", "backend", "claude-code", "database", "prompting"]   # isi [] untuk menyembunyikan
-fortune = '"It works on my machine." — setiap developer, setidaknya sekali'  # isi "" untuk menyembunyikan
+skills  = ["frontend", "backend", "database", "prompting"]   # isi [] untuk menyembunyikan
+fortune = '"Kali ini pasti jalan." — setiap proyek, setidaknya sekali'  # isi "" untuk menyembunyikan
 # Gambar ASCII di samping neofetch.
 ascii = '''
     .--.
@@ -72,4 +71,4 @@ ascii = '''
 
 [lainnya]
 statistik     = true          # kartu statistik GitHub: true = tampil, false = sembunyi
-pesan_rahasia = "kopi dulu"   # pesan biner di paling bawah ("" untuk menyembunyikan)
+pesan_rahasia = "SAYA AKAN LAWAN!!!"   # pesan biner di paling bawah ("" untuk menyembunyikan)
